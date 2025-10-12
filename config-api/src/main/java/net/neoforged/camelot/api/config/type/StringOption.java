@@ -14,12 +14,13 @@ import java.util.function.Predicate;
 
 public final class StringOption implements OptionType<String> {
     private final int minLength, maxLength;
-    private final boolean required;
+    private final boolean required, multiline;
 
-    private StringOption(int minLength, int maxLength, boolean required) {
+    private StringOption(int minLength, int maxLength, boolean required, boolean multiline) {
         this.minLength = minLength;
         this.maxLength = maxLength;
         this.required = required;
+        this.multiline = multiline;
     }
 
     public static <G> Builder<G> builder(ConfigManager<G> manager, String path, String id) {
@@ -46,7 +47,7 @@ public final class StringOption implements OptionType<String> {
             });
             modal.setTitle("Edit configuration value");
             modal.addComponents(Label.of("New value",
-                    TextInput.create("value", TextInputStyle.SHORT)
+                    TextInput.create("value", multiline ? TextInputStyle.PARAGRAPH : TextInputStyle.SHORT)
                             .setValue(currentValue)
                             .setRequired(required)
                             .setRequiredRange(minLength, maxLength)
@@ -62,7 +63,7 @@ public final class StringOption implements OptionType<String> {
 
     public static final class Builder<G> extends OptionBuilder<G, String, Builder<G>> {
         private int minLength = -1, maxLength = -1;
-        private boolean required;
+        private boolean required, multiline;
 
         private Builder(ConfigManager<G> manager, String path, String id) {
             super(manager, path, id);
@@ -83,9 +84,14 @@ public final class StringOption implements OptionType<String> {
             return this;
         }
 
+        public Builder<G> multiline() {
+            this.multiline = true;
+            return this;
+        }
+
         @Override
         protected OptionType<String> createType() {
-            return new StringOption(minLength, maxLength, required);
+            return new StringOption(minLength, maxLength, required, multiline);
         }
     }
 }

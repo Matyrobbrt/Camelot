@@ -20,7 +20,6 @@ import net.dv8tion.jda.api.utils.messages.MessageCreateData;
 import net.dv8tion.jda.api.utils.messages.MessageEditBuilder;
 import net.dv8tion.jda.api.utils.messages.MessageEditData;
 import net.neoforged.camelot.api.config.ConfigManager;
-import net.neoforged.camelot.api.config.ConfigOption;
 import net.neoforged.camelot.api.config.storage.ConfigStorage;
 import net.neoforged.camelot.api.config.type.OptionBuilder;
 import net.neoforged.camelot.api.config.type.OptionBuilderFactory;
@@ -144,7 +143,7 @@ public class ConfigManagerImpl<G> implements ConfigManager<G>, EventListener, Op
                 .build();
     }
 
-    private <T> MessageEditData createEditValue(String path, int page, G target, ConfigOption<G, T> option) {
+    private <T> MessageEditData createEditValue(String path, int page, G target, ConfigOptionImpl<G, T> option) {
         var current = option.get(target);
         return new MessageEditBuilder()
                 .useComponentsV2(true)
@@ -167,7 +166,7 @@ public class ConfigManagerImpl<G> implements ConfigManager<G>, EventListener, Op
                 .build();
     }
 
-    public void register(String path, ConfigOption<G, ?> opt) {
+    public void register(String path, ConfigOptionImpl<G, ?> opt) {
         getGroup(path).options.add(opt);
     }
 
@@ -255,12 +254,12 @@ public class ConfigManagerImpl<G> implements ConfigManager<G>, EventListener, Op
 
     private static final class Group<G> {
         private final ListOrderedMap<String, Group<G>> childGroups;
-        private final List<ConfigOption<G, ?>> options;
+        private final List<ConfigOptionImpl<G, ?>> options;
 
         private String name;
         private String description = "*No description available*";
 
-        private Group(ListOrderedMap<String, Group<G>> childGroups, List<ConfigOption<G, ?>> options) {
+        private Group(ListOrderedMap<String, Group<G>> childGroups, List<ConfigOptionImpl<G, ?>> options) {
             this.childGroups = childGroups;
             this.options = options;
         }

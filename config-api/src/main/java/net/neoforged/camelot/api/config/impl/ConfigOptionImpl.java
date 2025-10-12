@@ -4,13 +4,11 @@ import net.neoforged.camelot.api.config.ConfigOption;
 import net.neoforged.camelot.api.config.type.OptionType;
 import org.jetbrains.annotations.Nullable;
 
-import java.lang.ref.WeakReference;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
-import java.util.function.Supplier;
 
 public class ConfigOptionImpl<G, T> implements ConfigOption<G, T> {
     private final ConfigManagerImpl<G> manager;
@@ -69,16 +67,15 @@ public class ConfigOptionImpl<G, T> implements ConfigOption<G, T> {
     }
 
     @Override
-    public void addUpdateListener(UpdateListener<G, T> listener) {
+    public Runnable subscribe(UpdateListener<G, T> listener) {
         this.listeners.add(listener);
+        return () -> listeners.remove(listener);
     }
 
-    @Override
     public String name() {
         return name;
     }
 
-    @Override
     public String description() {
         return description;
     }
@@ -110,29 +107,6 @@ public class ConfigOptionImpl<G, T> implements ConfigOption<G, T> {
                 };
                 listeners.add(listener);
                 return () -> listeners.remove(listener);
-            }
-
-            @Override
-            public Supplier<T> cacheLocally() {
-                return new Supplier<>() {
-                    private T value;
-
-                    {
-                        addUpdateListener((t, o, n) -> {
-                            if (Objects.equals(target, t)) {
-                                value = n;
-                            }
-                        });
-                    }
-
-                    @Override
-                    public T get() {
-                        if (value == null) {
-                            value = ConfigOptionImpl.this.get(target);
-                        }
-                        return value;
-                    }
-                };
             }
         };
     }
