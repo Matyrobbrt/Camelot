@@ -1,0 +1,19 @@
+plugins {
+    id 'camelot-module'
+}
+
+sourceSets {
+    ap
+}
+
+camelotModule {
+    id = 'scripting'
+}
+
+dependencies {
+    implementation libs.bundles.graal
+
+    annotationProcessor(implementation(sourceSets.ap.output))
+
+    apCompileOnly libs.annotations
+}
